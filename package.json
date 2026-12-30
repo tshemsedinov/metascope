@@ -34,9 +34,9 @@
     "fix": "eslint . --fix && prettier --write \"**/*.js\" \"**/*.json\" \"**/*.md\""
   },
   "devDependencies": {
-    "eslint": "^9.39.4",
-    "eslint-config-metarhia": "^9.1.9",
-    "metaskills": "^1.0.4",
+    "eslint": "^10.17.0",
+    "eslint-config-metarhia": "^10.0.1",
+    "metaskills": "^1.0.6",
     "prettier": "^3.9.8"
   }
 }
