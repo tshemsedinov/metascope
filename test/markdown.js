@@ -7,6 +7,7 @@ const path = require('node:path');
 
 const { inline, renderMarkdown } = require('../lib/render/markdown.js');
 const { stripAnsi, hrefAtCol } = require('../lib/wrap.js');
+const { paint } = require('../lib/theme.js');
 
 const FIXTURES = path.join(__dirname, 'fixtures');
 
@@ -22,6 +23,31 @@ test('inline paints emphasis, code, and links', () => {
   assert.ok(painted.includes('\x1b]8;;https://x'));
   const linkCol = stripAnsi(painted).indexOf('n');
   assert.strictEqual(hrefAtCol(painted, linkCol), 'https://x');
+});
+
+test('inline preserves formatting symbols inside bare URLs', () => {
+  const urls = [
+    'http://domain.com/file_name_this.md',
+    'https://domain.com/__bold__/*italic*/**bold**/~~old~~/==key==',
+    'https://domain.com/search?q=one_two_three&value==key==#some_anchor',
+    'HTTP://domain.com/file_name_this.md',
+  ];
+  for (const url of urls) {
+    for (const base of ['plain', 'quote', 'h1', 'tableHead']) {
+      assert.strictEqual(inline(url, base), paint(base, url));
+    }
+    assert.strictEqual(
+      stripAnsi(inline(`**before** ${url} _after_`)),
+      `before ${url} after`,
+    );
+  }
+});
+
+test('inline preserves symbols in markdown link labels and targets', () => {
+  const url = 'http://domain.com/file_name_this.md';
+  const painted = inline(`[${url}](${url}) _after_`);
+  assert.strictEqual(stripAnsi(painted), `${url} after`);
+  assert.strictEqual(hrefAtCol(painted, 0), url);
 });
 
 test('renderMarkdown extracts fences, lists, quotes, and tables', () => {
